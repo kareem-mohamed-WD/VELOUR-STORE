@@ -1,7 +1,11 @@
 import products from "./data";
 import ProductCard from "./ProductCard";
 
-function Products({ onAddToCart }) {
+function Products({ onAddToCart, search }) {
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(search.toLowerCase()),
+  );
+
   return (
     <section className="products-section" id="products">
       <div className="section-heading">
@@ -15,13 +19,28 @@ function Products({ onAddToCart }) {
       </div>
 
       <div className="products-grid">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onAddToCart={onAddToCart}
-          />
-        ))}
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAddToCart={onAddToCart}
+            />
+          ))
+        ) : (
+          <div className="no-products">
+            <div className="empty-icon">
+              <i className="fa-solid fa-magnifying-glass"></i>
+            </div>
+
+            <h3>No Products Found</h3>
+
+            <p>
+              We couldn't find any products matching your search. Try another
+              keyword.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
