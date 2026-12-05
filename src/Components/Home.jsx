@@ -1,7 +1,7 @@
 import Hero from "./Hero";
 import Products from "./Products";
 import { useState } from "react";
-
+import BrandSlider  from "./BrandSlider";
 function Home({ onAddToCart, search }) {
   const [filter, setFilter] = useState("all");
   const categories = [
@@ -30,7 +30,7 @@ function Home({ onAddToCart, search }) {
         ))}
       </div>
       <Hero />
-
+      <BrandSlider />
       <Products onAddToCart={onAddToCart} search={search} filter={filter} />
     </main>
   );

@@ -1,9 +1,9 @@
-import { useEffect, useReducer, useState } from "react";
-import Navbar from "./Components/Navbar";
-import Home from "./Components/Home";
-import Footer from "./Components/Footer";
+import { useEffect, useReducer, useState, useRef } from "react";
 
-// Reducer
+import { Navbar, Home, Footer } from "./Components";// =====================================
+// CART REDUCER
+// =====================================
+
 function cartReducer(state, action) {
   switch (action.type) {
     case "ADD_TO_CART": {
@@ -44,9 +44,16 @@ function cartReducer(state, action) {
   }
 }
 
+// =====================================
+// APP
+// =====================================
+
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [search, setSearch] = useState("");
+
+  // Cart Icon Ref
+  const cartIconRef = useRef(null);
 
   // Get Cart From LocalStorage
   const [cart, dispatch] = useReducer(cartReducer, [], () => {
@@ -63,11 +70,99 @@ function App() {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  // Total Price
+  // =====================================
+  // ADD TO CART ANIMATION
+  // =====================================
+
+  function handleAddToCart(product, imageElement) {
+    const cartIcon = cartIconRef.current;
+    const audio = new Audio("1696.mp3");
+    audio.volume = 0.5;
+    audio.play();
+
+    if (cartIcon && imageElement) {
+      const start = imageElement.getBoundingClientRect();
+      const end = cartIcon.getBoundingClientRect();
+
+      const flyingImage = imageElement.cloneNode(true);
+
+      Object.assign(flyingImage.style, {
+        position: "fixed",
+        left: `${start.left}px`,
+        top: `${start.top}px`,
+        width: `${start.width}px`,
+        height: `${start.height}px`,
+        objectFit: "cover",
+        borderRadius: "10px",
+        zIndex: "9999",
+        pointerEvents: "none",
+        margin: "0",
+      });
+
+      document.body.appendChild(flyingImage);
+
+      const x = end.left + end.width / 2 - (start.left + start.width / 2);
+
+      const y = end.top + end.height / 2 - (start.top + start.height / 2);
+
+      const scale = Math.min(
+        end.width / start.width,
+        end.height / start.height,
+      );
+
+      const animation = flyingImage.animate(
+        [
+          {
+            transform: "translate(0, 0) scale(1)",
+            opacity: 1,
+          },
+          {
+            transform: `translate(${x}px, ${y}px) scale(${scale})`,
+            opacity: 0.3,
+          },
+        ],
+        {
+          duration: 650,
+          easing: "cubic-bezier(0.2, 0.8, 0.3, 1)",
+          fill: "forwards",
+        },
+      );
+
+      animation.onfinish = () => {
+        flyingImage.remove();
+      };
+
+      // Cart Bounce
+      cartIcon.classList.remove("cart-bounce");
+
+      void cartIcon.offsetWidth;
+
+      cartIcon.classList.add("cart-bounce");
+
+      setTimeout(() => {
+        cartIcon.classList.remove("cart-bounce");
+      }, 500);
+    }
+
+    // Add Product
+    dispatch({
+      type: "ADD_TO_CART",
+      payload: product,
+    });
+  }
+
+  // =====================================
+  // TOTAL PRICE
+  // =====================================
+
   const totalPrice = cart.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
   );
+
+  // =====================================
+  // RETURN
+  // =====================================
 
   return (
     <>
@@ -76,29 +171,29 @@ function App() {
         onCartClick={() => setIsCartOpen(true)}
         search={search}
         setSearch={setSearch}
-      />
-      <Home
-        search={search}
-        onAddToCart={(product) =>
-          dispatch({
-            type: "ADD_TO_CART",
-            payload: product,
-          })
-        }
+        cartIconRef={cartIconRef}
       />
 
+      <Home search={search} onAddToCart={handleAddToCart} />
+
       {/* Cart Overlay */}
+
       <div
         className={`cart-overlay ${isCartOpen ? "active" : ""}`}
         onClick={() => setIsCartOpen(false)}
       ></div>
 
       {/* Cart Sidebar */}
+
       <aside className={`cart-sidebar ${isCartOpen ? "open" : ""}`}>
         <div className="cart-header">
           <h2>Shopping Cart</h2>
 
-          <button className="cart-close" onClick={() => setIsCartOpen(false)}>
+          <button
+            type="button"
+            className="cart-close"
+            onClick={() => setIsCartOpen(false)}
+          >
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -107,7 +202,10 @@ function App() {
           <p className="cart-empty">Your shopping cart is empty.</p>
         ) : (
           <>
-            <div className="cart-list">
+            <div
+              className="cart-list"
+              key={cart.map((item) => `${item.id}-${item.quantity}`).join("-")}
+            >
               {cart.map((item) => (
                 <div className="cart-item" key={item.id}>
                   <div className="cart-item-main">
@@ -119,14 +217,16 @@ function App() {
 
                     <div className="cart-item-info">
                       <h3>{item.name}</h3>
-
-                      <p>${item.price}</p>
+                      <p>
+                        ${item.price} x {item.quantity}
+                      </p>
                     </div>
                   </div>
 
                   <div className="cart-item-actions">
                     <div className="quantity-control">
                       <button
+                        type="button"
                         onClick={() =>
                           dispatch({
                             type: "DECREASE_QUANTITY",
@@ -140,6 +240,7 @@ function App() {
                       <span>{item.quantity}</span>
 
                       <button
+                        type="button"
                         onClick={() =>
                           dispatch({
                             type: "INCREASE_QUANTITY",
@@ -152,6 +253,7 @@ function App() {
                     </div>
 
                     <button
+                      type="button"
                       className="remove-button"
                       onClick={() =>
                         dispatch({
@@ -169,7 +271,9 @@ function App() {
 
             <div className="cart-footer">
               <h3>Total: ${totalPrice.toFixed(2)}</h3>
+
               <button
+                type="button"
                 className="checkout-button"
                 onClick={() => alert("Checkout Coming Soon!")}
               >

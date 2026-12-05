@@ -1,4 +1,4 @@
-function Navbar({ cart, onCartClick, search, setSearch }) {
+function Navbar({ cart, onCartClick, search, setSearch, cartIconRef }) {
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
@@ -20,6 +20,7 @@ function Navbar({ cart, onCartClick, search, setSearch }) {
 
         <div className="navbar-actions">
           <button
+            ref={cartIconRef}
             type="button"
             className="navbar-cart"
             onClick={onCartClick}
@@ -28,7 +29,9 @@ function Navbar({ cart, onCartClick, search, setSearch }) {
             <span className="navbar-cart-icon">
               <i className="fa-solid fa-bag-shopping"></i>
             </span>
+
             <span className="navbar-cart-text">Cart</span>
+
             <span className="cart-count">{cartCount}</span>
           </button>
         </div>

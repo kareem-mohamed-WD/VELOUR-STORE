@@ -24,7 +24,13 @@ function ProductCard({ product, onAddToCart }) {
         <button
           type="button"
           className="add-to-cart"
-          onClick={() => onAddToCart(product)}
+          onClick={(e) => {
+            const image = e.currentTarget
+              .closest(".product-card")
+              .querySelector(".product-image");
+
+            onAddToCart(product, image);
+          }}
         >
           <i className="fa-solid fa-cart-plus"></i>
         </button>
