@@ -2,23 +2,36 @@ import Hero from "./Hero";
 import Products from "./Products";
 import { useState } from "react";
 
-function Home({ onAddToCart }) {
-  const [search, setSearch] = useState("");
+function Home({ onAddToCart, search }) {
+  const [filter, setFilter] = useState("all");
+  const categories = [
+    "all",
+    "Men Clothing",
+    "Men Shoes",
+    "Women Clothing",
+    "Women Shoes",
+    "Boys Clothing",
+    "Boys Shoes",
+    "Girls Clothing",
+    "Girls Shoes",
+  ];
 
   return (
     <main className="home">
+      <div className="categories">
+        {categories.map((category) => (
+          <button
+            key={category}
+            className={filter === category ? "active" : ""}
+            onClick={() => setFilter(category)}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
       <Hero />
 
-      <div className="search-container">
-        <input
-          className="search-input"
-          type="text"
-          placeholder="Search our collection..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-      <Products onAddToCart={onAddToCart} search={search} />
+      <Products onAddToCart={onAddToCart} search={search} filter={filter} />
     </main>
   );
 }

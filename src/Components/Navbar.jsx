@@ -1,4 +1,4 @@
-function Navbar({ cart, onCartClick }) {
+function Navbar({ cart, onCartClick, search, setSearch }) {
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
@@ -8,32 +8,29 @@ function Navbar({ cart, onCartClick }) {
           VELOUR <span>STORE</span>
         </a>
 
-        <div className="navbar-links">
-          <a href="#" className="navbar-link">
-            Home
-          </a>
-          <a href="#products" className="navbar-link">
-            Products
-          </a>
-          <a href="#about" className="navbar-link">
-            About
-          </a>
-          <a href="#contact" className="navbar-link">
-            Contact
-          </a>
+        <div className="search-container">
+          <input
+            className="search-input"
+            type="text"
+            placeholder="Search our collection..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
-        <div className="navbar-actions" onClick={onCartClick}>
-          <a
-            href="#cart"
+        <div className="navbar-actions">
+          <button
+            type="button"
             className="navbar-cart"
+            onClick={onCartClick}
             aria-label={`Shopping cart, ${cartCount} items`}
           >
-            <span className="navbar-cart-icon">🛒</span>
+            <span className="navbar-cart-icon">
+              <i className="fa-solid fa-bag-shopping"></i>
+            </span>
             <span className="navbar-cart-text">Cart</span>
-
-              <span className="cart-count">{cartCount}</span>
-          </a>
+            <span className="cart-count">{cartCount}</span>
+          </button>
         </div>
       </nav>
     </header>

@@ -26,7 +26,7 @@ function ProductCard({ product, onAddToCart }) {
           className="add-to-cart"
           onClick={() => onAddToCart(product)}
         >
-          ADD TO CART
+          <i className="fa-solid fa-cart-plus"></i>
         </button>
       </div>
     </article>

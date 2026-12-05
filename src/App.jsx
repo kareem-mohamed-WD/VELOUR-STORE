@@ -46,6 +46,8 @@ function cartReducer(state, action) {
 
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
   // Get Cart From LocalStorage
   const [cart, dispatch] = useReducer(cartReducer, [], () => {
     try {
@@ -69,15 +71,20 @@ function App() {
 
   return (
     <>
-      <Navbar cart={cart} onCartClick={() => setIsCartOpen(true)} />
+      <Navbar
+        cart={cart}
+        onCartClick={() => setIsCartOpen(true)}
+        search={search}
+        setSearch={setSearch}
+      />
       <Home
+        search={search}
         onAddToCart={(product) =>
           dispatch({
             type: "ADD_TO_CART",
             payload: product,
           })
         }
-        
       />
 
       {/* Cart Overlay */}
@@ -153,7 +160,7 @@ function App() {
                         })
                       }
                     >
-                      Remove
+                      <i className="fa-solid fa-trash"></i>
                     </button>
                   </div>
                 </div>
