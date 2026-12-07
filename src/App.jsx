@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState, useRef } from "react";
 
-import { Navbar, Home, Footer, Intro ,Checkout } from "./Components"; // =====================================
+import { Navbar, Home, Footer, Intro, Checkout } from "./Components"; // =====================================
 // CART REDUCER
 // =====================================
 
@@ -151,6 +151,14 @@ function App() {
       type: "ADD_TO_CART",
       payload: product,
     });
+  }
+  function handleConfirmOrder(formData) {
+    console.log("Customer:", formData);
+
+    dispatch({ type: "CLEAR_CART" });
+
+    setIsCheckoutOpen(false);
+    alert("Thank you for your order! Your order has been placed successfully.");
   }
 
   // =====================================
@@ -304,10 +312,7 @@ function App() {
           cart={cart}
           totalPrice={totalPrice}
           onClose={() => setIsCheckoutOpen(false)}
-          onConfirm={(formData) => {
-            console.log("Customer Data:", formData);
-            alert("Order Submitted Successfully!");
-          }}
+          onConfirm={handleConfirmOrder}
         />
       )}
 

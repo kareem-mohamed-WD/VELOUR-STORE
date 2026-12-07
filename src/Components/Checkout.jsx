@@ -21,13 +21,13 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
   }
   function handleSubmit(e) {
     e.preventDefault();
+    onClose(false);
     onConfirm(formData);
   }
 
   return (
     <div className="checkout-overlay">
       <div className="checkout-container">
-
         <div className="checkout-header">
           <div>
             <span>VELOUR / CHECKOUT</span>
@@ -40,9 +40,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
         </div>
 
         <div className="checkout-content">
-
           <form className="checkout-form" onSubmit={handleSubmit}>
-
             <h2>Customer Information</h2>
 
             <div className="form-group">
@@ -58,7 +56,6 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
             </div>
 
             <div className="form-row">
-
               <div className="form-group">
                 <label>Phone Number</label>
                 <input
@@ -83,13 +80,11 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                   placeholder="example@email.com"
                 />
               </div>
-
             </div>
 
             <h2>Shipping Address</h2>
 
             <div className="form-row">
-
               <div className="form-group">
                 <label>Governorate</label>
                 <input
@@ -113,7 +108,6 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                   required
                 />
               </div>
-
             </div>
 
             <div className="form-group">
@@ -149,18 +143,14 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
               CONFIRM ORDER
               <i className="fa-solid fa-arrow-right"></i>
             </button>
-
           </form>
 
           <div className="order-summary">
-
             <h2>Order Summary</h2>
 
             <div className="summary-products">
-
               {cart.map((item) => (
                 <div className="summary-item" key={item.id}>
-
                   <img src={item.image} alt={item.name} />
 
                   <div>
@@ -168,10 +158,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                     <p>Quantity: {item.quantity}</p>
                     <span>${item.price * item.quantity}</span>
                   </div>
-
                 </div>
               ))}
-
             </div>
 
             <div className="summary-total">
@@ -190,9 +178,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 <strong>${totalPrice.toFixed(2)}</strong>
               </div>
             </div>
-
           </div>
-
         </div>
       </div>
     </div>
