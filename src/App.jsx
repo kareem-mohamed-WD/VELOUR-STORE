@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState, useRef } from "react";
 
-import { Navbar, Home, Footer ,Intro } from "./Components"; // =====================================
+import { Navbar, Home, Footer, Intro ,Checkout } from "./Components"; // =====================================
 // CART REDUCER
 // =====================================
 
@@ -51,6 +51,7 @@ function cartReducer(state, action) {
 
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   // Cart Icon Ref
@@ -287,7 +288,10 @@ function App() {
               <button
                 type="button"
                 className="checkout-button"
-                onClick={() => alert("Checkout Coming Soon!")}
+                onClick={() => {
+                  setIsCartOpen(false);
+                  setIsCheckoutOpen(true);
+                }}
               >
                 Checkout
               </button>
@@ -295,6 +299,17 @@ function App() {
           </>
         )}
       </aside>
+      {isCheckoutOpen && (
+        <Checkout
+          cart={cart}
+          totalPrice={totalPrice}
+          onClose={() => setIsCheckoutOpen(false)}
+          onConfirm={(formData) => {
+            console.log("Customer Data:", formData);
+            alert("Order Submitted Successfully!");
+          }}
+        />
+      )}
 
       <Footer />
     </>
