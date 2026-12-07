@@ -22,7 +22,7 @@ function BrandSlider() {
 
       <div className="brand-slider">
         <div className="brand-track">
-          {[...brands, ...brands].map((brand, index) => (
+          {brands.map((brand, index) => (
             <div className="brand-item" key={index}>
               <span
                 className={`brand-logo ${brand.style}`}

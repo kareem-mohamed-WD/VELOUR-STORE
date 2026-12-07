@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState, useRef } from "react";
 
-import { Navbar, Home, Footer } from "./Components";// =====================================
+import { Navbar, Home, Footer ,Intro } from "./Components"; // =====================================
 // CART REDUCER
 // =====================================
 
@@ -38,7 +38,8 @@ function cartReducer(state, action) {
 
     case "REMOVE_FROM_CART":
       return state.filter((item) => item.id !== action.payload);
-
+    case "CLEAR_CART":
+      return [];
     default:
       return state;
   }
@@ -166,6 +167,7 @@ function App() {
 
   return (
     <>
+      <Intro />
       <Navbar
         cart={cart}
         onCartClick={() => setIsCartOpen(true)}
@@ -188,7 +190,17 @@ function App() {
       <aside className={`cart-sidebar ${isCartOpen ? "open" : ""}`}>
         <div className="cart-header">
           <h2>Shopping Cart</h2>
-
+          <button
+            type="button"
+            className="clear-cart-button"
+            onClick={() => {
+              if (window.confirm("Are you sure you want to clear your cart?")) {
+                dispatch({ type: "CLEAR_CART" });
+              }
+            }}
+          >
+            <i class="fa-solid fa-broom"></i>
+          </button>
           <button
             type="button"
             className="cart-close"

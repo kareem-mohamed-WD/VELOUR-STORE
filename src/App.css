@@ -1026,7 +1026,46 @@ body::-webkit-scrollbar-thumb:hover {
   cursor: pointer;
   transition: var(--transition);
 }
+.clear-cart-button {
+  width: 36px;
+  height: 36px;
 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  color: var(--color-danger);
+
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+
+  font-size: 14px;
+  cursor: pointer;
+
+  transition: var(--transition);
+}
+
+.clear-cart-button:hover {
+  background: var(--color-danger);
+  color: var(--color-surface);
+  border-color: var(--color-danger);
+
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.clear-cart-button:active {
+  transform: scale(0.94);
+}
+
+.clear-cart-button i {
+  transition: var(--transition);
+}
+
+.clear-cart-button:hover i {
+  transform: rotate(-8deg);
+}
 /* =========================================
    RESPONSIVE - TABLET
 ========================================= */
@@ -1548,5 +1587,95 @@ body::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: reduce) {
   .brand-track {
     animation: none;
+  }
+}
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--color-dark);
+  animation: introFadeOut 0.8s ease 2.2s forwards;
+}
+
+.intro-content {
+  text-align: center;
+  animation: logoReveal 1.2s ease forwards;
+}
+
+.intro-logo {
+  color: var(--color-accent);
+  font-family: var(--font-heading);
+  font-size: clamp(48px, 10vw, 100px);
+  font-weight: 500;
+  letter-spacing: 15px;
+  margin: 20px 0;
+
+  opacity: 0;
+  animation: logoAppear 1.2s ease 0.3s forwards;
+}
+
+.intro-tagline {
+  color: var(--color-surface-alt);
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 5px;
+
+  opacity: 0;
+  animation: logoAppear 1s ease 1s forwards;
+}
+
+.intro-line,
+.intro-bottom-line {
+  display: block;
+  height: 1px;
+  width: 0;
+  background: var(--color-accent);
+  margin: auto;
+
+  animation: lineExpand 1s ease 0.5s forwards;
+}
+
+.intro-bottom-line {
+  margin-top: 25px;
+}
+
+@keyframes logoAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lineExpand {
+  to {
+    width: 100px;
+  }
+}
+
+@keyframes introFadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes logoReveal {
+  from {
+    transform: scale(0.95);
+  }
+
+  to {
+    transform: scale(1);
   }
 }
