@@ -3412,5 +3412,5 @@ img {
 
 /* لما البحث يكون مقفول */
 .search-toggle[aria-expanded="false"] {
-  color: #888;
+  color: var(--color-accent);;
 }
