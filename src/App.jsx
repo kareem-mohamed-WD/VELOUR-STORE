@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState, useRef } from "react";
 
-import { Navbar, Home, Footer, Intro, Checkout } from "./Components"; // =====================================
+import { Navbar, Home, Footer, Intro, Checkout, MyOrders } from "./Components"; // =====================================
 // CART REDUCER
 // =====================================
 
@@ -53,7 +53,10 @@ function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [search, setSearch] = useState("");
-
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+  const [orders, setOrders] = useState(() => {
+    return JSON.parse(localStorage.getItem("orders")) || [];
+  });
   // Cart Icon Ref
   const cartIconRef = useRef(null);
 
@@ -152,13 +155,18 @@ function App() {
       payload: product,
     });
   }
-  function handleConfirmOrder(formData) {
-    console.log("Customer:", formData);
+  function handleConfirmOrder(order) {
+    const updatedOrders = [...orders, order];
+
+    setOrders(updatedOrders);
+
+    localStorage.setItem("orders", JSON.stringify(updatedOrders));
 
     dispatch({ type: "CLEAR_CART" });
 
     setIsCheckoutOpen(false);
-    alert("Thank you for your order! Your order has been placed successfully.");
+
+    alert("Your order has been placed successfully!");
   }
 
   // =====================================
@@ -180,6 +188,7 @@ function App() {
       <Navbar
         cart={cart}
         onCartClick={() => setIsCartOpen(true)}
+        onOrdersClick={() => setIsOrdersOpen(true)}
         search={search}
         setSearch={setSearch}
         cartIconRef={cartIconRef}
@@ -314,6 +323,9 @@ function App() {
           onClose={() => setIsCheckoutOpen(false)}
           onConfirm={handleConfirmOrder}
         />
+      )}
+      {isOrdersOpen && (
+        <MyOrders orders={orders} onClose={() => setIsOrdersOpen(false)} />
       )}
 
       <Footer />

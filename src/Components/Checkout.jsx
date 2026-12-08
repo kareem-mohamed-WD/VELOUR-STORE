@@ -1,30 +1,41 @@
 import { useState } from "react";
 
 function Checkout({ cart, totalPrice, onClose, onConfirm }) {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    phone: "",
-    email: "",
-    governorate: "",
-    city: "",
-    address: "",
-    notes: "",
-  });
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [governorate, setGovernorate] = useState("");
+  const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [notes, setNotes] = useState("");
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  }
   function handleSubmit(e) {
     e.preventDefault();
-    onClose(false);
-    onConfirm(formData);
-  }
+    const order = {
+      id: Date.now(),
+      customer: {
+        fullName,
+        phone,
+        email,
+        governorate,
+        city,
+        address,
+        notes,
+      },
 
+      products: cart,
+
+      totalPrice,
+
+      paymentMethod: "Cash On Delivery",
+
+      status: "Pending",
+
+      createdAt: new Date().toISOString(),
+    };
+
+    onConfirm(order);
+  }
   return (
     <div className="checkout-overlay">
       <div className="checkout-container">
@@ -47,9 +58,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
               <label>Full Name</label>
               <input
                 type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
                 required
               />
@@ -60,9 +70,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 <label>Phone Number</label>
                 <input
                   type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
                   placeholder="01xxxxxxxxx"
                   pattern="01[0-9]{9}"
                   title="Enter a valid Egyptian mobile number"
@@ -74,9 +83,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 <label>Email Address</label>
                 <input
                   type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="example@email.com"
                 />
               </div>
@@ -89,9 +97,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 <label>Governorate</label>
                 <input
                   type="text"
-                  name="governorate"
-                  value={formData.governorate}
-                  onChange={handleChange}
+                  value={governorate}
+                  onChange={(e) => setGovernorate(e.target.value)}
                   placeholder="Alexandria"
                   required
                 />
@@ -101,9 +108,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 <label>City / Area</label>
                 <input
                   type="text"
-                  name="city"
-                  value={formData.city}
-                  onChange={handleChange}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
                   placeholder="Enter your city"
                   required
                 />
@@ -113,9 +119,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
             <div className="form-group">
               <label>Full Address</label>
               <textarea
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
                 placeholder="Street, building, apartment..."
                 required
               />
@@ -124,9 +129,8 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
             <div className="form-group">
               <label>Additional Notes</label>
               <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleChange}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional notes..."
               />
             </div>

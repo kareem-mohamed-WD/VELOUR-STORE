@@ -19,9 +19,9 @@ function Home({ onAddToCart, search }) {
   return (
     <main className="home">
       <div className="categories">
-        {categories.map((category) => (
+        {categories.map((category,index) => (
           <button
-            key={category}
+            key={index}
             className={filter === category ? "active" : ""}
             onClick={() => setFilter(category)}
           >

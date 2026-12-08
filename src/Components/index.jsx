@@ -7,3 +7,4 @@ export { default as ProductCard } from "./ProductCard";
 export { default as BrandSlider } from "./BrandSlider";
 export { default as Intro } from "./Intro";
 export { default as Checkout } from "./Checkout";
+export { default as MyOrders } from "./MyOrders";
