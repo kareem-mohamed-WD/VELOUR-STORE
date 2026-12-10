@@ -3471,3 +3471,604 @@ img {
     transform: scale(1);
   }
 }
+/* ================================
+   VELOUR NEW YEAR CAMPAIGN
+================================ */
+
+.new-year-campaign {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Announcement Bar */
+
+.announcement-bar {
+  background: var(--color-dark);
+  color: var(--color-surface);
+  overflow: hidden;
+  padding: 13px 0;
+}
+
+.announcement-track {
+  display: flex;
+  width: max-content;
+  animation: announcementMove 32s linear infinite;
+}
+
+.announcement-content {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-right: 32px;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+}
+
+.announcement-content svg {
+  color: var(--color-accent);
+}
+
+.announcement-content span:nth-child(3) {
+  color: var(--color-accent);
+}
+
+.announcement-bar:hover .announcement-track {
+  animation-play-state: paused;
+}
+
+@keyframes announcementMove {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Hero */
+
+.new-year-hero {
+  position: relative;
+  min-height: 610px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 75px 20px;
+  color: white;
+
+  background: url("https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1800")
+    center 35% / cover no-repeat;
+}
+
+.new-year-overlay {
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    rgba(20, 17, 13, 0.85),
+    rgba(20, 17, 13, 0.52),
+    rgba(20, 17, 13, 0.85)
+  );
+}
+
+.new-year-content {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  animation: campaignReveal 1s ease both;
+}
+
+@keyframes campaignReveal {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Label */
+
+.new-year-label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  margin-bottom: 28px;
+}
+
+.new-year-content h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(55px, 8vw, 100px);
+  line-height: 0.98;
+  letter-spacing: -2px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.new-year-content h1 span {
+  color: var(--color-accent);
+}
+
+.new-year-description {
+  max-width: 520px;
+  margin: 27px auto 30px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Button */
+
+.new-year-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+
+  padding: 16px 27px;
+
+  background: var(--color-accent);
+  color: white;
+
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+
+  transition: var(--transition);
+}
+
+.new-year-button:hover {
+  background: var(--color-surface);
+  color: var(--color-dark);
+  transform: translateY(-4px);
+}
+
+.new-year-button svg {
+  transition: transform var(--transition);
+}
+
+.new-year-button:hover svg {
+  transform: translateX(5px);
+}
+
+/* Countdown */
+
+.countdown-wrapper {
+  margin-top: 48px;
+}
+
+.countdown-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  margin-bottom: 20px;
+}
+
+.countdown-heading svg {
+  color: var(--color-accent);
+}
+
+.countdown-timer {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.countdown-item {
+  min-width: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.countdown-item strong {
+  font-family: var(--font-heading);
+  font-size: 38px;
+  font-weight: 500;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-item span {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.campaign-ended {
+  color: var(--color-accent);
+  font-family: var(--font-heading);
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+/* Side Text */
+
+.hero-side-text {
+  position: absolute;
+  right: 25px;
+  bottom: 35px;
+
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 9px;
+  letter-spacing: 3px;
+
+  writing-mode: vertical-rl;
+}
+
+/* Multi Buy Offer */
+
+.multi-buy-offer {
+  max-width: var(--container);
+  margin: 65px auto;
+  padding: 38px 45px;
+
+  display: flex;
+  align-items: center;
+  gap: 30px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-sm);
+
+  transition: var(--transition);
+}
+
+.multi-buy-offer:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.offer-icon {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-accent-dark);
+  background: var(--color-surface-alt);
+  border-radius: 50%;
+}
+
+.offer-content {
+  flex: 1;
+}
+
+.offer-eyebrow {
+  color: var(--color-accent-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.multi-buy-offer h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 12px 0;
+}
+
+.multi-buy-offer h2 span {
+  color: var(--color-accent-dark);
+}
+
+.multi-buy-offer p {
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.offer-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+
+  color: var(--color-accent-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Discount Badge */
+
+.offer-discount {
+  width: 125px;
+  height: 125px;
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  color: var(--color-accent-dark);
+  position: relative;
+}
+
+.discount-small {
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.offer-discount strong {
+  font-family: var(--font-heading);
+  font-size: 43px;
+  line-height: 1;
+}
+
+.discount-bottom {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .new-year-hero {
+    min-height: 560px;
+    padding: 60px 18px;
+  }
+
+  .new-year-content h1 {
+    font-size: clamp(48px, 12vw, 75px);
+  }
+
+  .new-year-description {
+    font-size: 13px;
+  }
+
+  .countdown-item {
+    min-width: 65px;
+  }
+
+  .countdown-item strong {
+    font-size: 30px;
+  }
+
+  .multi-buy-offer {
+    margin: 35px 15px;
+    padding: 28px 20px;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 500px) {
+  .new-year-hero {
+    min-height: 530px;
+  }
+
+  .new-year-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .countdown-timer {
+    gap: 7px;
+  }
+
+  .countdown-item {
+    min-width: 58px;
+  }
+
+  .countdown-item strong {
+    font-size: 26px;
+  }
+
+  .countdown-item span {
+    font-size: 8px;
+  }
+
+  .hero-side-text {
+    display: none;
+  }
+
+  .multi-buy-offer {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .offer-note {
+    justify-content: center;
+  }
+
+  .offer-discount {
+    width: 105px;
+    height: 105px;
+  }
+}
+/* NEW YEAR EDIT */
+
+.new-year-edit {
+  max-width: var(--container);
+  margin: 90px auto;
+  padding: 0 20px;
+}
+
+/* Heading */
+
+.new-year-edit-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.edit-eyebrow {
+  color: var(--color-accent-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.new-year-edit-heading h2 {
+  font-family: var(--font-heading);
+  color: var(--color-ink);
+  font-size: clamp(35px, 5vw, 55px);
+  font-weight: 500;
+  margin: 15px 0;
+  letter-spacing: -1px;
+}
+
+.new-year-edit-heading h2 span {
+  color: var(--color-accent);
+}
+
+.new-year-edit-heading p {
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.edit-divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 25px;
+  color: var(--color-accent);
+}
+
+.edit-divider span {
+  width: 45px;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* Products Grid */
+
+.new-year-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.new-year-edit-card {
+  min-width: 0;
+  transition: var(--transition);
+}
+
+.new-year-edit-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Bottom Offer */
+
+.new-year-edit-bottom {
+  margin-top: 55px;
+  padding: 30px 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.edit-offer-text > span {
+  color: var(--color-accent-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.edit-offer-text h3 {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 12px 0;
+}
+
+.edit-offer-text p {
+  color: var(--color-ink-soft);
+  font-size: 13px;
+}
+
+.edit-offer-badge {
+  width: 105px;
+  height: 105px;
+  flex-shrink: 0;
+
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-accent-dark);
+}
+
+.edit-offer-badge strong {
+  font-family: var(--font-heading);
+  font-size: 35px;
+  line-height: 1;
+}
+
+.edit-offer-badge span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .new-year-edit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+@media (max-width: 500px) {
+  .new-year-edit {
+    margin: 60px auto;
+    padding: 0 12px;
+  }
+
+  .new-year-edit-grid {
+    gap: 12px;
+  }
+
+  .new-year-edit-bottom {
+    padding: 25px 18px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .edit-offer-text h3 {
+    font-size: 23px;
+  }
+}

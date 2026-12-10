@@ -1,5 +1,7 @@
 import Hero from "./Hero";
 import Products from "./Products";
+import NewYearCampaign from "./NewYearCampaign";
+import NewYearEdit from "./NewYearEdit";
 import { useState } from "react";
 import BrandSlider from "./BrandSlider";
 
@@ -19,31 +21,39 @@ function Home({ onAddToCart, search, wishlist, onToggleWishlist }) {
   ];
 
   return (
-    <main className="home">
-      <div className="categories">
-        {categories.map((category, index) => (
-          <button
-            key={index}
-            className={filter === category ? "active" : ""}
-            onClick={() => setFilter(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+    <>
+      <NewYearCampaign />
+      <main className="home">
+        <div className="categories">
+          {categories.map((category, index) => (
+            <button
+              key={index}
+              className={filter === category ? "active" : ""}
+              onClick={() => setFilter(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
 
-      <Hero />
+        <Hero />
 
-      <BrandSlider />
+        <BrandSlider />
+        <NewYearEdit
+          onAddToCart={onAddToCart}
+          wishlist={wishlist}
+          onToggleWishlist={onToggleWishlist}
+        />
 
-      <Products
-        onAddToCart={onAddToCart}
-        search={search}
-        filter={filter}
-        wishlist={wishlist}
-        onToggleWishlist={onToggleWishlist}
-      />
-    </main>
+        <Products
+          onAddToCart={onAddToCart}
+          search={search}
+          filter={filter}
+          wishlist={wishlist}
+          onToggleWishlist={onToggleWishlist}
+        />
+      </main>
+    </>
   );
 }
 
