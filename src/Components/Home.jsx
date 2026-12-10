@@ -1,9 +1,11 @@
 import Hero from "./Hero";
 import Products from "./Products";
 import { useState } from "react";
-import BrandSlider  from "./BrandSlider";
-function Home({ onAddToCart, search }) {
+import BrandSlider from "./BrandSlider";
+
+function Home({ onAddToCart, search, wishlist, onToggleWishlist }) {
   const [filter, setFilter] = useState("all");
+
   const categories = [
     "all",
     "Men Clothing",
@@ -19,7 +21,7 @@ function Home({ onAddToCart, search }) {
   return (
     <main className="home">
       <div className="categories">
-        {categories.map((category,index) => (
+        {categories.map((category, index) => (
           <button
             key={index}
             className={filter === category ? "active" : ""}
@@ -29,9 +31,18 @@ function Home({ onAddToCart, search }) {
           </button>
         ))}
       </div>
+
       <Hero />
+
       <BrandSlider />
-      <Products onAddToCart={onAddToCart} search={search} filter={filter} />
+
+      <Products
+        onAddToCart={onAddToCart}
+        search={search}
+        filter={filter}
+        wishlist={wishlist}
+        onToggleWishlist={onToggleWishlist}
+      />
     </main>
   );
 }

@@ -1,10 +1,24 @@
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product, onAddToCart, wishlist, onToggleWishlist }) {
+  const isFavorite = wishlist.some((item) => item.id === product.id);
+
   return (
     <article className="product-card">
       <div className="product-image-wrapper">
         {product.badge && (
           <span className="product-badge">{product.badge}</span>
         )}
+
+        {/* Wishlist Button */}
+        <button
+          type="button"
+          className={`wishlist-button ${isFavorite ? "active" : ""}`}
+          onClick={() => onToggleWishlist(product)}
+          aria-label={isFavorite ? "Remove from wishlist" : "Add to wishlist"}
+        >
+          <i
+            className={`fa-heart ${isFavorite ? "fa-solid" : "fa-regular"}`}
+          ></i>
+        </button>
 
         <img
           className="product-image"

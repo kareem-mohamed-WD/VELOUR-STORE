@@ -2,7 +2,7 @@ import products from "./data";
 import ProductCard from "./ProductCard";
 import { useEffect, useRef } from "react";
 
-function Products({ onAddToCart, search, filter }) {
+function Products({ onAddToCart, search, filter, wishlist, onToggleWishlist }) {
   const sectionRef = useRef(null);
 
   const filteredProducts = products.filter((product) =>
@@ -35,8 +35,8 @@ function Products({ onAddToCart, search, filter }) {
     );
 
     elements.forEach((element) => {
-      // لو العنصر ظاهر بالفعل في الشاشة أظهره فوراً
       const rect = element.getBoundingClientRect();
+
       if (rect.top < window.innerHeight && rect.bottom > 0) {
         element.classList.add("show");
       } else {
@@ -67,7 +67,12 @@ function Products({ onAddToCart, search, filter }) {
               key={product.id}
               style={{ transitionDelay: `${Math.min(index * 80, 400)}ms` }}
             >
-              <ProductCard product={product} onAddToCart={onAddToCart} />
+              <ProductCard
+                product={product}
+                onAddToCart={onAddToCart}
+                wishlist={wishlist}
+                onToggleWishlist={onToggleWishlist}
+              />
             </div>
           ))
         ) : (

@@ -44,6 +44,29 @@ function cartReducer(state, action) {
       return state;
   }
 }
+// =====================================
+// WISHLIST REDUCER
+// =====================================
+
+function wishlistReducer(state, action) {
+  switch (action.type) {
+    case "TOGGLE_WISHLIST": {
+      const exists = state.some((item) => item.id === action.payload.id);
+
+      if (exists) { 
+        return state.filter((item) => item.id !== action.payload.id);
+      }
+
+      return [...state, action.payload];
+    }
+
+    case "CLEAR_WISHLIST":
+      return [];
+
+    default:
+      return state;
+  }
+}
 
 // =====================================
 // APP
@@ -57,6 +80,7 @@ function App() {
   const [orders, setOrders] = useState(() => {
     return JSON.parse(localStorage.getItem("orders")) || [];
   });
+
   // Cart Icon Ref
   const cartIconRef = useRef(null);
 
@@ -69,11 +93,23 @@ function App() {
       return [];
     }
   });
+  const [wishlist, wishlistDispatch] = useReducer(wishlistReducer, [], () => {
+    try {
+      const savedWishlist = localStorage.getItem("wishlist");
+
+      return savedWishlist ? JSON.parse(savedWishlist) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Save Cart To LocalStorage
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
+  useEffect(() => {
+    localStorage.setItem("wishlist", JSON.stringify(wishlist));
+  }, [wishlist]);
 
   // =====================================
   // ADD TO CART ANIMATION
@@ -155,6 +191,12 @@ function App() {
       payload: product,
     });
   }
+  function handleToggleWishlist(product) {
+    wishlistDispatch({
+      type: "TOGGLE_WISHLIST",
+      payload: product,
+    });
+  }
   function handleConfirmOrder(order) {
     const updatedOrders = [...orders, order];
 
@@ -194,8 +236,12 @@ function App() {
         cartIconRef={cartIconRef}
       />
 
-      <Home search={search} onAddToCart={handleAddToCart} />
-
+      <Home
+        search={search}
+        onAddToCart={handleAddToCart}
+        wishlist={wishlist}
+        onToggleWishlist={handleToggleWishlist}
+      />
       {/* Cart Overlay */}
 
       <div
