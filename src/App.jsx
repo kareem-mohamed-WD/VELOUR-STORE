@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState, useRef } from "react";
 
-import { Navbar, Home, Footer, Intro, Checkout, MyOrders } from "./Components"; // =====================================
+import { Navbar, Home, Footer, Intro, Checkout, MyOrders , CustomerSupport } from "./Components"; // =====================================
 // CART REDUCER
 // =====================================
 
@@ -235,6 +235,7 @@ function App() {
         setSearch={setSearch}
         cartIconRef={cartIconRef}
       />
+      <CustomerSupport />
 
       <Home
         search={search}
