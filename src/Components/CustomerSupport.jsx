@@ -9,7 +9,7 @@ function CustomerSupport() {
     <div className="customer-support">
       {/* Customer Service Call */}
       <a
-        href={`tel:+${phoneNumber}`}
+        href={"tel:+01229205708"}
         className="support-button call-button"
         aria-label="Call Customer Service"
       >
