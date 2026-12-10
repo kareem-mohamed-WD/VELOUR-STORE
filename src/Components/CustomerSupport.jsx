@@ -1,5 +1,5 @@
 function CustomerSupport() {
-  const phoneNumber = "01228063397";
+  const phoneNumber = "+201228063397";
 
   const whatsappMessage = encodeURIComponent(
     "Hello VELOUR Team! I need assistance with my order.",
