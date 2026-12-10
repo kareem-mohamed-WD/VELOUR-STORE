@@ -11,6 +11,27 @@ function Footer() {
             Discover fashion that matches your personality. Quality, style, and
             simplicity in one place.
           </p>
+          <div className="footer-social">
+            <a
+              href="https://www.tiktok.com/@velour.store7?_r=1&_t=ZS-9C6AK1W6FKz"
+              className="social-icon tiktok"
+              aria-label="TikTok"
+            >
+              <i className="fa-brands fa-tiktok"></i>
+            </a>
+
+            <a
+              href="https://www.instagram.com/platypus.7825338?evlk=ZG04amgwZ2psc2E1"
+              className="social-icon instagram"
+              aria-label="Instagram"
+            >
+              <i className="fa-brands fa-instagram"></i>
+            </a>
+
+            <a href="#" className="social-icon facebook" aria-label="Facebook">
+              <i className="fa-brands fa-facebook-f"></i>
+            </a>
+          </div>
         </div>
 
         <div className="footer-column">

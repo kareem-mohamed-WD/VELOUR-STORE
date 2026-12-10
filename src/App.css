@@ -4165,3 +4165,72 @@ img {
     display: none;
   }
 }
+/* ==============================
+   FOOTER SOCIAL ICONS
+============================== */
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.social-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  color: #fff;
+  background: var(--color-dark);
+  font-size: 17px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+/* TikTok */
+.social-icon.tiktok:hover {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+  transform: translateY(-4px);
+}
+
+/* Instagram */
+.social-icon.instagram:hover {
+  background: linear-gradient(
+    45deg,
+    #feda75 0%,
+    #fa7e1e 25%,
+    #d62976 50%,
+    #962fbf 75%,
+    #4f5bd5 100%
+  );
+  border-color: #d62976;
+  color: #fff;
+  transform: translateY(-4px);
+}
+
+/* Facebook */
+.social-icon.facebook:hover {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #fff;
+  transform: translateY(-4px);
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .footer-social {
+    gap: 10px;
+  }
+
+  .social-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+}
