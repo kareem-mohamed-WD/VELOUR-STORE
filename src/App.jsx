@@ -1,49 +1,91 @@
 import { useEffect, useReducer, useState, useRef } from "react";
+import { Routes, Route, useNavigate } from "react-router-dom";
 
-import { Navbar, Home, Footer, Intro, Checkout, MyOrders , CustomerSupport } from "./Components"; // =====================================
+import {
+  Navbar,
+  Home,
+  Footer,
+  Intro,
+  Checkout,
+  MyOrders,
+  CustomerSupport,
+  ProductDetails,
+  Toast,
+} from "./Components";
+
+// =====================================
+// CART ITEM IDENTIFIER
+// =====================================
+
+function getCartItemKey(item) {
+  return `${item.id}-${item.selectedColor?.name || "default"}-${item.selectedSize || "default"}`;
+}
+
+// =====================================
 // CART REDUCER
 // =====================================
 
 function cartReducer(state, action) {
   switch (action.type) {
     case "ADD_TO_CART": {
+      const newItem = action.payload;
+      const newQuantity = Math.max(1, Number(newItem.quantity) || 1);
+
       const existingProduct = state.find(
-        (item) => item.id === action.payload.id,
+        (item) => getCartItemKey(item) === getCartItemKey(newItem),
       );
 
       if (existingProduct) {
         return state.map((item) =>
-          item.id === action.payload.id
-            ? { ...item, quantity: item.quantity + 1 }
+          getCartItemKey(item) === getCartItemKey(newItem)
+            ? {
+                ...item,
+                quantity: Math.min(item.stock, item.quantity + newQuantity),
+              }
             : item,
         );
       }
 
-      return [...state, { ...action.payload, quantity: 1 }];
+      return [
+        ...state,
+        {
+          ...newItem,
+          quantity: Math.min(newItem.stock, newQuantity),
+        },
+      ];
     }
 
     case "INCREASE_QUANTITY":
       return state.map((item) =>
-        item.id === action.payload
-          ? { ...item, quantity: item.quantity + 1 }
+        getCartItemKey(item) === action.payload
+          ? {
+              ...item,
+              quantity: Math.min(item.stock, item.quantity + 1),
+            }
           : item,
       );
 
     case "DECREASE_QUANTITY":
       return state.map((item) =>
-        item.id === action.payload
-          ? { ...item, quantity: Math.max(1, item.quantity - 1) }
+        getCartItemKey(item) === action.payload
+          ? {
+              ...item,
+              quantity: Math.max(1, item.quantity - 1),
+            }
           : item,
       );
 
     case "REMOVE_FROM_CART":
-      return state.filter((item) => item.id !== action.payload);
+      return state.filter((item) => getCartItemKey(item) !== action.payload);
+
     case "CLEAR_CART":
       return [];
+
     default:
       return state;
   }
 }
+
 // =====================================
 // WISHLIST REDUCER
 // =====================================
@@ -53,7 +95,7 @@ function wishlistReducer(state, action) {
     case "TOGGLE_WISHLIST": {
       const exists = state.some((item) => item.id === action.payload.id);
 
-      if (exists) { 
+      if (exists) {
         return state.filter((item) => item.id !== action.payload.id);
       }
 
@@ -77,14 +119,59 @@ function App() {
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+  const navigate = useNavigate();
+
+  // =====================================
+  // TOAST STATE
+  // =====================================
+
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+
+  function showToast(message, type = "success") {
+    clearTimeout(toastTimerRef.current);
+
+    setToast({
+      message,
+      type,
+      id: Date.now(),
+    });
+
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 3000);
+  }
+
+  // CLEAR TOAST TIMER WHEN APP UNMOUNTS
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // =====================================
+  // ORDERS STATE
+  // =====================================
+
   const [orders, setOrders] = useState(() => {
-    return JSON.parse(localStorage.getItem("orders")) || [];
+    try {
+      return JSON.parse(localStorage.getItem("orders")) || [];
+    } catch {
+      return [];
+    }
   });
 
-  // Cart Icon Ref
+  // =====================================
+  // CART ICON REF
+  // =====================================
+
   const cartIconRef = useRef(null);
 
-  // Get Cart From LocalStorage
+  // =====================================
+  // CART STATE
+  // =====================================
+
   const [cart, dispatch] = useReducer(cartReducer, [], () => {
     try {
       const savedCart = localStorage.getItem("cart");
@@ -93,6 +180,11 @@ function App() {
       return [];
     }
   });
+
+  // =====================================
+  // WISHLIST STATE
+  // =====================================
+
   const [wishlist, wishlistDispatch] = useReducer(wishlistReducer, [], () => {
     try {
       const savedWishlist = localStorage.getItem("wishlist");
@@ -103,13 +195,29 @@ function App() {
     }
   });
 
-  // Save Cart To LocalStorage
+  // =====================================
+  // SAVE CART TO LOCALSTORAGE
+  // =====================================
+
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
+
+  // =====================================
+  // SAVE WISHLIST TO LOCALSTORAGE
+  // =====================================
+
   useEffect(() => {
     localStorage.setItem("wishlist", JSON.stringify(wishlist));
   }, [wishlist]);
+
+  // =====================================
+  // SAVE ORDERS TO LOCALSTORAGE
+  // =====================================
+
+  useEffect(() => {
+    localStorage.setItem("orders", JSON.stringify(orders));
+  }, [orders]);
 
   // =====================================
   // ADD TO CART ANIMATION
@@ -117,9 +225,11 @@ function App() {
 
   function handleAddToCart(product, imageElement) {
     const cartIcon = cartIconRef.current;
+
     const audio = new Audio("1696.mp3");
     audio.volume = 0.5;
-    audio.play();
+
+    audio.play().catch(() => {});
 
     if (cartIcon && imageElement) {
       const start = imageElement.getBoundingClientRect();
@@ -173,7 +283,8 @@ function App() {
         flyingImage.remove();
       };
 
-      // Cart Bounce
+      // CART BOUNCE
+
       cartIcon.classList.remove("cart-bounce");
 
       void cartIcon.offsetWidth;
@@ -185,30 +296,52 @@ function App() {
       }, 500);
     }
 
-    // Add Product
+    // ADD PRODUCT
+
     dispatch({
       type: "ADD_TO_CART",
       payload: product,
     });
+
+    showToast(`${product.name} added to cart`, "success");
   }
+
+  // =====================================
+  // TOGGLE WISHLIST
+  // =====================================
+
   function handleToggleWishlist(product) {
+    const isFavorite = wishlist.some((item) => item.id === product.id);
+
     wishlistDispatch({
       type: "TOGGLE_WISHLIST",
       payload: product,
     });
+
+    if (isFavorite) {
+      showToast("Removed from wishlist", "warning");
+    } else {
+      showToast("Added to wishlist", "success");
+    }
   }
+
+  // =====================================
+  // CONFIRM ORDER
+  // =====================================
+
   function handleConfirmOrder(order) {
     const updatedOrders = [...orders, order];
 
     setOrders(updatedOrders);
 
-    localStorage.setItem("orders", JSON.stringify(updatedOrders));
-
-    dispatch({ type: "CLEAR_CART" });
+    dispatch({
+      type: "CLEAR_CART",
+    });
 
     setIsCheckoutOpen(false);
+    navigate("/");
 
-    alert("Your order has been placed successfully!");
+    showToast("Your order has been placed successfully!", "success");
   }
 
   // =====================================
@@ -221,12 +354,33 @@ function App() {
   );
 
   // =====================================
+  // TOTAL CART ITEMS
+  // =====================================
+
+  const totalCartItems = cart.reduce((total, item) => total + item.quantity, 0);
+
+  // =====================================
   // RETURN
   // =====================================
 
   return (
     <>
       <Intro />
+
+      {/* TOAST NOTIFICATION */}
+
+      {toast && (
+        <Toast
+          key={toast.id}
+          message={toast.message}
+          type={toast.type}
+          onClose={() => {
+            clearTimeout(toastTimerRef.current);
+            setToast(null);
+          }}
+        />
+      )}
+
       <Navbar
         cart={cart}
         onCartClick={() => setIsCartOpen(true)}
@@ -235,37 +389,73 @@ function App() {
         setSearch={setSearch}
         cartIconRef={cartIconRef}
       />
+
       <CustomerSupport />
 
-      <Home
-        search={search}
-        onAddToCart={handleAddToCart}
-        wishlist={wishlist}
-        onToggleWishlist={handleToggleWishlist}
-      />
-      {/* Cart Overlay */}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Home
+              onAddToCart={handleAddToCart}
+              search={search}
+              wishlist={wishlist}
+              onToggleWishlist={handleToggleWishlist}
+            />
+          }
+        />
+
+        <Route
+          path="/product/:id"
+          element={
+            <ProductDetails
+              key={window.location.pathname}
+              onAddToCart={handleAddToCart}
+              wishlist={wishlist}
+              onToggleWishlist={handleToggleWishlist}
+            />
+          }
+        />
+      </Routes>
+
+      {/* =====================================
+          CART OVERLAY
+      ===================================== */}
 
       <div
         className={`cart-overlay ${isCartOpen ? "active" : ""}`}
         onClick={() => setIsCartOpen(false)}
       ></div>
 
-      {/* Cart Sidebar */}
+      {/* =====================================
+          CART SIDEBAR
+      ===================================== */}
 
       <aside className={`cart-sidebar ${isCartOpen ? "open" : ""}`}>
         <div className="cart-header">
-          <h2>Shopping Cart</h2>
+          <h2>Shopping Cart ({totalCartItems})</h2>
+
           <button
             type="button"
             className="clear-cart-button"
             onClick={() => {
+              if (cart.length === 0) {
+                showToast("Your cart is already empty", "warning");
+                return;
+              }
+
               if (window.confirm("Are you sure you want to clear your cart?")) {
-                dispatch({ type: "CLEAR_CART" });
+                dispatch({
+                  type: "CLEAR_CART",
+                });
+
+                showToast("Cart cleared successfully", "success");
               }
             }}
           >
-            <i class="fa-solid fa-broom"></i>
+            <i className="fa-solid fa-broom"></i>
           </button>
+
           <button
             type="button"
             className="cart-close"
@@ -275,39 +465,58 @@ function App() {
           </button>
         </div>
 
+        {/* EMPTY CART */}
+
         {cart.length === 0 ? (
           <p className="cart-empty">Your shopping cart is empty.</p>
         ) : (
           <>
+            {/* CART ITEMS */}
+
             <div
               className="cart-list"
-              key={cart.map((item) => `${item.id}-${item.quantity}`).join("-")}
+              key={cart
+                .map((item) => `${getCartItemKey(item)}-${item.quantity}`)
+                .join("-")}
             >
               {cart.map((item) => (
-                <div className="cart-item" key={item.id}>
+                <div className="cart-item" key={getCartItemKey(item)}>
+                  {/* PRODUCT INFO */}
+
                   <div className="cart-item-main">
                     <img
                       className="cart-item-image"
-                      src={item.image}
+                      src={item.selectedColor?.images?.[0] || item.image}
                       alt={item.name}
                     />
 
                     <div className="cart-item-info">
                       <h3>{item.name}</h3>
+
                       <p>
-                        ${item.price} x {item.quantity}
+                        EGP {item.price.toLocaleString("en-US")} x{" "}
+                        {item.quantity}
                       </p>
+
+                      {item.selectedColor && (
+                        <p>Color: {item.selectedColor.name}</p>
+                      )}
+
+                      {item.selectedSize && <p>Size: {item.selectedSize}</p>}
                     </div>
                   </div>
+
+                  {/* CART ACTIONS */}
 
                   <div className="cart-item-actions">
                     <div className="quantity-control">
                       <button
                         type="button"
+                        disabled={item.quantity <= 1}
                         onClick={() =>
                           dispatch({
                             type: "DECREASE_QUANTITY",
-                            payload: item.id,
+                            payload: getCartItemKey(item),
                           })
                         }
                       >
@@ -318,10 +527,11 @@ function App() {
 
                       <button
                         type="button"
+                        disabled={item.quantity >= item.stock}
                         onClick={() =>
                           dispatch({
                             type: "INCREASE_QUANTITY",
-                            payload: item.id,
+                            payload: getCartItemKey(item),
                           })
                         }
                       >
@@ -329,15 +539,19 @@ function App() {
                       </button>
                     </div>
 
+                    {/* REMOVE ITEM */}
+
                     <button
                       type="button"
                       className="remove-button"
-                      onClick={() =>
+                      onClick={() => {
                         dispatch({
                           type: "REMOVE_FROM_CART",
-                          payload: item.id,
-                        })
-                      }
+                          payload: getCartItemKey(item),
+                        });
+
+                        showToast(`${item.name} removed from cart`, "warning");
+                      }}
                     >
                       <i className="fa-solid fa-trash"></i>
                     </button>
@@ -346,8 +560,10 @@ function App() {
               ))}
             </div>
 
+            {/* CART FOOTER */}
+
             <div className="cart-footer">
-              <h3>Total: ${totalPrice.toFixed(2)}</h3>
+              <h3>Total: EGP {totalPrice.toLocaleString("en-US")}</h3>
 
               <button
                 type="button"
@@ -363,6 +579,11 @@ function App() {
           </>
         )}
       </aside>
+
+      {/* =====================================
+          CHECKOUT
+      ===================================== */}
+
       {isCheckoutOpen && (
         <Checkout
           cart={cart}
@@ -371,6 +592,11 @@ function App() {
           onConfirm={handleConfirmOrder}
         />
       )}
+
+      {/* =====================================
+          MY ORDERS
+      ===================================== */}
+
       {isOrdersOpen && (
         <MyOrders orders={orders} onClose={() => setIsOrdersOpen(false)} />
       )}

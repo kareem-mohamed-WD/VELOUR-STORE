@@ -1,4 +1,6 @@
-function ProductCard({ product, onAddToCart, wishlist, onToggleWishlist }) {
+import { Link } from "react-router-dom";
+
+function ProductCard({ product, wishlist, onToggleWishlist }) {
   const isFavorite = wishlist.some((item) => item.id === product.id);
 
   return (
@@ -8,7 +10,6 @@ function ProductCard({ product, onAddToCart, wishlist, onToggleWishlist }) {
           <span className="product-badge">{product.badge}</span>
         )}
 
-        {/* Wishlist Button */}
         <button
           type="button"
           className={`wishlist-button ${isFavorite ? "active" : ""}`}
@@ -20,34 +21,33 @@ function ProductCard({ product, onAddToCart, wishlist, onToggleWishlist }) {
           ></i>
         </button>
 
-        <img
-          className="product-image"
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-        />
+        <Link to={`/product/${product.id}`}>
+          <img
+            className="product-image"
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+          />
+        </Link>
       </div>
 
       <div className="product-info">
         <p className="product-category">{product.category}</p>
 
-        <h3 className="product-name">{product.name}</h3>
+        <Link to={`/product/${product.id}`} className="product-details-link">
+          <h3 className="product-name">{product.name}</h3>
+        </Link>
 
         <p className="product-price">${product.price}</p>
 
-        <button
-          type="button"
-          className="add-to-cart"
-          onClick={(e) => {
-            const image = e.currentTarget
-              .closest(".product-card")
-              .querySelector(".product-image");
-
-            onAddToCart(product, image);
-          }}
+        <Link
+          to={`/product/${product.id}`}
+          className="product-details-button"
+          aria-label="View product details"
+          title="تفاصيل المنتج"
         >
-          <i className="fa-solid fa-cart-plus"></i>
-        </button>
+          <i className="fa-solid fa-arrow-up-right-from-square"></i>
+        </Link>
       </div>
     </article>
   );

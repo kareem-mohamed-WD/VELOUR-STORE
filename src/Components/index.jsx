@@ -9,3 +9,5 @@ export { default as Intro } from "./Intro";
 export { default as Checkout } from "./Checkout";
 export { default as MyOrders } from "./MyOrders";
 export { default as CustomerSupport } from "./CustomerSupport";
+export { default as ProductDetails } from "./ProductDetails";
+export { default as Toast } from "./Toast";

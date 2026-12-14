@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 function Checkout({ cart, totalPrice, onClose, onConfirm }) {
@@ -11,16 +12,23 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+      return;
+    }
+
     const order = {
       id: Date.now(),
+
       customer: {
-        fullName,
-        phone,
-        email,
-        governorate,
-        city,
-        address,
-        notes,
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        governorate: governorate.trim(),
+        city: city.trim(),
+        address: address.trim(),
+        notes: notes.trim(),
       },
 
       products: cart,
@@ -36,6 +44,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
 
     onConfirm(order);
   }
+
   return (
     <div className="checkout-overlay">
       <div className="checkout-container">
@@ -61,6 +70,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
+                autoComplete="name"
                 required
               />
             </div>
@@ -75,6 +85,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                   placeholder="01xxxxxxxxx"
                   pattern="01[0-9]{9}"
                   title="Enter a valid Egyptian mobile number"
+                  autoComplete="tel"
                   required
                 />
               </div>
@@ -86,6 +97,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="example@email.com"
+                  autoComplete="email"
                 />
               </div>
             </div>
@@ -100,6 +112,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                   value={governorate}
                   onChange={(e) => setGovernorate(e.target.value)}
                   placeholder="Alexandria"
+                  autoComplete="address-level1"
                   required
                 />
               </div>
@@ -111,6 +124,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Enter your city"
+                  autoComplete="address-level2"
                   required
                 />
               </div>
@@ -122,6 +136,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Street, building, apartment..."
+                autoComplete="street-address"
                 required
               />
             </div>
@@ -143,24 +158,46 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
               <i className="fa-solid fa-circle-check"></i>
             </div>
 
-            <button className="place-order-button" type="submit">
-              CONFIRM ORDER
+            <button
+              className="place-order-button"
+              type="submit"
+              disabled={cart.length === 0}
+            >
+              PLACE ORDER
               <i className="fa-solid fa-arrow-right"></i>
             </button>
           </form>
 
           <div className="order-summary">
-            <h2>Order Summary</h2>
+            <h2>Order Summary ({cart.length})</h2>
 
             <div className="summary-products">
               {cart.map((item) => (
-                <div className="summary-item" key={item.id}>
-                  <img src={item.image} alt={item.name} />
+                <div
+                  className="summary-item"
+                  key={`${item.id}-${item.selectedColor?.name || "default"}-${item.selectedSize || "default"}`}
+                >
+                  <img
+                    src={item.selectedColor?.images?.[0] || item.image}
+                    alt={item.name}
+                  />
 
                   <div>
                     <h3>{item.name}</h3>
+
+                    {item.selectedColor && (
+                      <p>Color: {item.selectedColor.name}</p>
+                    )}
+
+                    {item.selectedSize && (
+                      <p>Size: {item.selectedSize}</p>
+                    )}
+
                     <p>Quantity: {item.quantity}</p>
-                    <span>${item.price * item.quantity}</span>
+
+                    <span>
+                      {(item.price * item.quantity).toLocaleString("en-EG")} EGP
+                    </span>
                   </div>
                 </div>
               ))}
@@ -169,7 +206,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
             <div className="summary-total">
               <div>
                 <span>Subtotal</span>
-                <span>${totalPrice.toFixed(2)}</span>
+                <span>{totalPrice.toLocaleString("en-EG")} EGP</span>
               </div>
 
               <div>
@@ -179,7 +216,7 @@ function Checkout({ cart, totalPrice, onClose, onConfirm }) {
 
               <div className="final-total">
                 <strong>Total</strong>
-                <strong>${totalPrice.toFixed(2)}</strong>
+                <strong>{totalPrice.toLocaleString("en-EG")} EGP</strong>
               </div>
             </div>
           </div>
