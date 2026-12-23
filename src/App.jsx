@@ -1,6 +1,17 @@
 import { useEffect, useReducer, useState, useRef } from "react";
 
-import { Navbar, Home, Footer, Intro, Checkout, MyOrders , CustomerSupport } from "./Components"; // =====================================
+import {
+  Navbar,
+  Home,
+  Footer,
+  Intro,
+  Checkout,
+  MyOrders,
+  CustomerSupport,
+  Notification,
+} from "./Components";
+
+// =====================================
 // CART REDUCER
 // =====================================
 
@@ -38,12 +49,15 @@ function cartReducer(state, action) {
 
     case "REMOVE_FROM_CART":
       return state.filter((item) => item.id !== action.payload);
+
     case "CLEAR_CART":
       return [];
+
     default:
       return state;
   }
 }
+
 // =====================================
 // WISHLIST REDUCER
 // =====================================
@@ -53,7 +67,7 @@ function wishlistReducer(state, action) {
     case "TOGGLE_WISHLIST": {
       const exists = state.some((item) => item.id === action.payload.id);
 
-      if (exists) { 
+      if (exists) {
         return state.filter((item) => item.id !== action.payload.id);
       }
 
@@ -73,26 +87,51 @@ function wishlistReducer(state, action) {
 // =====================================
 
 function App() {
+  // =====================================
+  // UI STATES
+  // =====================================
+
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [search, setSearch] = useState("");
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  // =====================================
+  // ORDERS STATE
+  // =====================================
+
   const [orders, setOrders] = useState(() => {
-    return JSON.parse(localStorage.getItem("orders")) || [];
+    try {
+      return JSON.parse(localStorage.getItem("orders")) || [];
+    } catch {
+      return [];
+    }
   });
 
-  // Cart Icon Ref
+  // =====================================
+  // CART ICON REF
+  // =====================================
+
   const cartIconRef = useRef(null);
 
-  // Get Cart From LocalStorage
+  // =====================================
+  // CART STATE
+  // =====================================
+
   const [cart, dispatch] = useReducer(cartReducer, [], () => {
     try {
       const savedCart = localStorage.getItem("cart");
+
       return savedCart ? JSON.parse(savedCart) : [];
     } catch {
       return [];
     }
   });
+
+  // =====================================
+  // WISHLIST STATE
+  // =====================================
+
   const [wishlist, wishlistDispatch] = useReducer(wishlistReducer, [], () => {
     try {
       const savedWishlist = localStorage.getItem("wishlist");
@@ -103,77 +142,90 @@ function App() {
     }
   });
 
-  // Save Cart To LocalStorage
+  // =====================================
+  // NOTIFICATION STATE
+  // =====================================
+
+  const [notification, setNotification] = useState(null);
+
+  const notificationTimer = useRef(null);
+
+  // =====================================
+  // NOTIFICATION FUNCTIONS
+  // =====================================
+
+  function showNotification(message, type = "success") {
+    clearTimeout(notificationTimer.current);
+
+    setNotification({
+      message,
+      type,
+    });
+
+    notificationTimer.current = setTimeout(() => {
+      setNotification(null);
+      notificationTimer.current = null;
+    }, 3000);
+  }
+
+  function closeNotification() {
+    clearTimeout(notificationTimer.current);
+
+    notificationTimer.current = null;
+
+    setNotification(null);
+  }
+
+  // Cleanup Notification Timer
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(notificationTimer.current);
+    };
+  }, []);
+
+  // =====================================
+  // SAVE CART TO LOCALSTORAGE
+  // =====================================
+
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
+
+  // =====================================
+  // SAVE WISHLIST TO LOCALSTORAGE
+  // =====================================
+
   useEffect(() => {
     localStorage.setItem("wishlist", JSON.stringify(wishlist));
   }, [wishlist]);
 
   // =====================================
-  // ADD TO CART ANIMATION
+  // SAVE ORDERS TO LOCALSTORAGE
   // =====================================
 
-  function handleAddToCart(product, imageElement) {
-    const cartIcon = cartIconRef.current;
+  useEffect(() => {
+    localStorage.setItem("orders", JSON.stringify(orders));
+  }, [orders]);
+
+  // =====================================
+  // ADD TO CART
+  // =====================================
+
+  function handleAddToCart(product) {
+    // Play Sound
+
     const audio = new Audio("1696.mp3");
+
     audio.volume = 0.5;
-    audio.play();
 
-    if (cartIcon && imageElement) {
-      const start = imageElement.getBoundingClientRect();
-      const end = cartIcon.getBoundingClientRect();
+    audio.play().catch(() => {});
 
-      const flyingImage = imageElement.cloneNode(true);
+    // Cart Animation
 
-      Object.assign(flyingImage.style, {
-        position: "fixed",
-        left: `${start.left}px`,
-        top: `${start.top}px`,
-        width: `${start.width}px`,
-        height: `${start.height}px`,
-        objectFit: "cover",
-        borderRadius: "10px",
-        zIndex: "9999",
-        pointerEvents: "none",
-        margin: "0",
-      });
+    const cartIcon = cartIconRef.current;
 
-      document.body.appendChild(flyingImage);
-
-      const x = end.left + end.width / 2 - (start.left + start.width / 2);
-
-      const y = end.top + end.height / 2 - (start.top + start.height / 2);
-
-      const scale = Math.min(
-        end.width / start.width,
-        end.height / start.height,
-      );
-
-      const animation = flyingImage.animate(
-        [
-          {
-            transform: "translate(0, 0) scale(1)",
-            opacity: 1,
-          },
-          {
-            transform: `translate(${x}px, ${y}px) scale(${scale})`,
-            opacity: 0.3,
-          },
-        ],
-        {
-          duration: 650,
-          easing: "cubic-bezier(0.2, 0.8, 0.3, 1)",
-          fill: "forwards",
-        },
-      );
-
-      animation.onfinish = () => {
-        flyingImage.remove();
-      };
-
-      // Cart Bounce
+    if (cartIcon) {
       cartIcon.classList.remove("cart-bounce");
 
       void cartIcon.offsetWidth;
@@ -185,30 +237,112 @@ function App() {
       }, 500);
     }
 
-    // Add Product
+    // Update Cart
+
     dispatch({
       type: "ADD_TO_CART",
       payload: product,
     });
+
+    // Notification
+
+    showNotification(`${product.name} added to cart!`, "success");
   }
+
+  // =====================================
+  // INCREASE QUANTITY
+  // =====================================
+
+  function handleIncreaseQuantity(productId) {
+    dispatch({
+      type: "INCREASE_QUANTITY",
+      payload: productId,
+    });
+  }
+
+  // =====================================
+  // DECREASE QUANTITY
+  // =====================================
+
+  function handleDecreaseQuantity(productId) {
+    dispatch({
+      type: "DECREASE_QUANTITY",
+      payload: productId,
+    });
+  }
+
+  // =====================================
+  // REMOVE FROM CART
+  // =====================================
+
+  function handleRemoveFromCart(product) {
+    dispatch({
+      type: "REMOVE_FROM_CART",
+      payload: product.id,
+    });
+
+    showNotification(`${product.name} removed from cart!`, "error");
+  }
+
+  // =====================================
+  // CLEAR CART
+  // =====================================
+
+  function handleClearCart() {
+    if (cart.length === 0) {
+      showNotification("Your cart is already empty!", "warning");
+
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to clear your cart?",
+    );
+
+    if (!confirmed) return;
+
+    dispatch({
+      type: "CLEAR_CART",
+    });
+
+    showNotification("Your cart has been cleared!", "success");
+  }
+
+  // =====================================
+  // TOGGLE WISHLIST
+  // =====================================
+
   function handleToggleWishlist(product) {
+    const isAlreadyFavorite = wishlist.some((item) => item.id === product.id);
+
     wishlistDispatch({
       type: "TOGGLE_WISHLIST",
       payload: product,
     });
+
+    if (isAlreadyFavorite) {
+      showNotification("Removed from wishlist!", "warning");
+    } else {
+      showNotification("Added to wishlist!", "success");
+    }
   }
+
+  // =====================================
+  // CONFIRM ORDER
+  // =====================================
+
   function handleConfirmOrder(order) {
     const updatedOrders = [...orders, order];
 
     setOrders(updatedOrders);
 
-    localStorage.setItem("orders", JSON.stringify(updatedOrders));
-
-    dispatch({ type: "CLEAR_CART" });
+    dispatch({
+      type: "CLEAR_CART",
+    });
 
     setIsCheckoutOpen(false);
 
-    alert("Your order has been placed successfully!");
+    showNotification("Your order has been placed successfully!", "success");
   }
 
   // =====================================
@@ -226,7 +360,12 @@ function App() {
 
   return (
     <>
+      {/* Intro */}
+
       <Intro />
+
+      {/* Navbar */}
+
       <Navbar
         cart={cart}
         onCartClick={() => setIsCartOpen(true)}
@@ -235,7 +374,12 @@ function App() {
         setSearch={setSearch}
         cartIconRef={cartIconRef}
       />
+
+      {/* Customer Support */}
+
       <CustomerSupport />
+
+      {/* Home */}
 
       <Home
         search={search}
@@ -243,29 +387,38 @@ function App() {
         wishlist={wishlist}
         onToggleWishlist={handleToggleWishlist}
       />
-      {/* Cart Overlay */}
+
+      {/* =====================================
+          CART OVERLAY
+      ===================================== */}
 
       <div
         className={`cart-overlay ${isCartOpen ? "active" : ""}`}
         onClick={() => setIsCartOpen(false)}
       ></div>
 
-      {/* Cart Sidebar */}
+      {/* =====================================
+          CART SIDEBAR
+      ===================================== */}
 
       <aside className={`cart-sidebar ${isCartOpen ? "open" : ""}`}>
+        {/* Cart Header */}
+
         <div className="cart-header">
           <h2>Shopping Cart</h2>
+
+          {/* Clear Cart */}
+
           <button
             type="button"
             className="clear-cart-button"
-            onClick={() => {
-              if (window.confirm("Are you sure you want to clear your cart?")) {
-                dispatch({ type: "CLEAR_CART" });
-              }
-            }}
+            onClick={handleClearCart}
           >
-            <i class="fa-solid fa-broom"></i>
+            <i className="fa-solid fa-broom"></i>
           </button>
+
+          {/* Close Cart */}
+
           <button
             type="button"
             className="cart-close"
@@ -275,16 +428,19 @@ function App() {
           </button>
         </div>
 
+        {/* Cart Content */}
+
         {cart.length === 0 ? (
           <p className="cart-empty">Your shopping cart is empty.</p>
         ) : (
           <>
-            <div
-              className="cart-list"
-              key={cart.map((item) => `${item.id}-${item.quantity}`).join("-")}
-            >
+            {/* Cart List */}
+
+            <div className="cart-list">
               {cart.map((item) => (
                 <div className="cart-item" key={item.id}>
+                  {/* Product Info */}
+
                   <div className="cart-item-main">
                     <img
                       className="cart-item-image"
@@ -294,22 +450,22 @@ function App() {
 
                     <div className="cart-item-info">
                       <h3>{item.name}</h3>
+
                       <p>
                         ${item.price} x {item.quantity}
                       </p>
                     </div>
                   </div>
 
+                  {/* Product Actions */}
+
                   <div className="cart-item-actions">
+                    {/* Quantity Control */}
+
                     <div className="quantity-control">
                       <button
                         type="button"
-                        onClick={() =>
-                          dispatch({
-                            type: "DECREASE_QUANTITY",
-                            payload: item.id,
-                          })
-                        }
+                        onClick={() => handleDecreaseQuantity(item.id)}
                       >
                         -
                       </button>
@@ -318,26 +474,18 @@ function App() {
 
                       <button
                         type="button"
-                        onClick={() =>
-                          dispatch({
-                            type: "INCREASE_QUANTITY",
-                            payload: item.id,
-                          })
-                        }
+                        onClick={() => handleIncreaseQuantity(item.id)}
                       >
                         +
                       </button>
                     </div>
 
+                    {/* Remove Product */}
+
                     <button
                       type="button"
                       className="remove-button"
-                      onClick={() =>
-                        dispatch({
-                          type: "REMOVE_FROM_CART",
-                          payload: item.id,
-                        })
-                      }
+                      onClick={() => handleRemoveFromCart(item)}
                     >
                       <i className="fa-solid fa-trash"></i>
                     </button>
@@ -345,6 +493,8 @@ function App() {
                 </div>
               ))}
             </div>
+
+            {/* Cart Footer */}
 
             <div className="cart-footer">
               <h3>Total: ${totalPrice.toFixed(2)}</h3>
@@ -363,6 +513,11 @@ function App() {
           </>
         )}
       </aside>
+
+      {/* =====================================
+          CHECKOUT
+      ===================================== */}
+
       {isCheckoutOpen && (
         <Checkout
           cart={cart}
@@ -371,9 +526,28 @@ function App() {
           onConfirm={handleConfirmOrder}
         />
       )}
+
+      {/* =====================================
+          MY ORDERS
+      ===================================== */}
+
       {isOrdersOpen && (
         <MyOrders orders={orders} onClose={() => setIsOrdersOpen(false)} />
       )}
+
+      {/* =====================================
+          NOTIFICATION
+      ===================================== */}
+
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          onClose={closeNotification}
+        />
+      )}
+
+      {/* Footer */}
 
       <Footer />
     </>

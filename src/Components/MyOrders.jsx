@@ -1,10 +1,11 @@
 import { useState } from "react";
 function MyOrders({ orders, onClose }) {
-    const [search, setSearch] = useState("");
-const filteredOrders = orders.filter((order) =>
-  order.customer.fullName.toLowerCase().includes(search.toLowerCase()) ||
-  String(order.id).includes(search)
-);
+  const [search, setSearch] = useState("");
+  const filteredOrders = orders.filter(
+    (order) =>
+      order.customer.fullName.toLowerCase().includes(search.toLowerCase()) ||
+      String(order.id).includes(search),
+  );
   return (
     <div className="orders-overlay">
       <div className="orders-container">
